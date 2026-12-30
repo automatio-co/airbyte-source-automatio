@@ -1,0 +1,22 @@
+name: test
+on:
+  push:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "airbyte-cdk==7.53.0" "pytest>=9.0.3,<10" "requests-mock>=1.12.1,<2" pyyaml ruff
+      - run: python -m pytest -q
+        working-directory: source-automatio/unit_tests
+      - name: Airbyte's own code style
+        run: |
+          curl -fsS https://raw.githubusercontent.com/airbytehq/airbyte/master/ruff.toml -o /tmp/ruff.toml
+          ruff format --check --config /tmp/ruff.toml source-automatio
+          ruff check --config /tmp/ruff.toml source-automatio
+          npx --yes prettier@3.0.3 --check "source-automatio/*.{yaml,yml}"
